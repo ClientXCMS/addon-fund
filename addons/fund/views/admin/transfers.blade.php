@@ -97,7 +97,7 @@
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                             @if (count($items) == 0)
                                 <tr class="bg-white hover:bg-gray-50 dark:bg-slate-900 dark:hover:bg-slate-800">
-                                    <td colspan="7" class="px-6 py-4 whitespace-nowrap text-center">
+                                    <td colspan="8" class="px-6 py-4 whitespace-nowrap text-center">
                                         <div class="flex flex-auto flex-col justify-center items-center p-2 md:p-3">
                                             <p class="text-sm text-gray-800 dark:text-gray-400">
                                                 {{ __('global.no_results') }}
@@ -118,19 +118,27 @@
                                     <td class="h-px w-px whitespace-nowrap">
                     <span class="block px-6 py-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
+                          @if ($item->customer)
                           <a href="{{ route('admin.customers.show', ['customer' => $item->customer]) }}">
                               {{ $item->customer->excerptFullName() }}
                           </a>
+                            @else
+                                <span class="text-gray-500">{{ __('global.deleted') }}</span>
+                            @endif
                       </span>
                     </span>
                                     </td>
                                     <td class="h-px w-px whitespace-nowrap">
                     <span class="block px-6 py-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
+                          @if ($item->recipient)
                                                     <a href="{{ route('admin.customers.show', ['customer' => $item->customer]) }}">
 
-                          {{ $item->recipient->fullName }}
+                          {{ $item->recipient->excerptFullName() }}
                                                     </a>
+                            @else
+                                <span class="text-gray-500">{{ __('global.deleted') }}</span>
+                            @endif
                       </span>
                     </span>
                                     </td>
