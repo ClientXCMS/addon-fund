@@ -4,8 +4,8 @@
     "uuid": "fund",
     "version": "1.0",
     "author": {
-        "name": "MartinDev",
-        "email": "martindev@clientxcms.com"
+        "name": "CLIENTXCMS",
+        "email": "contact@clientxcms.com"
     },
     "providers": [
         "App\\Addons\\Fund\\FundServiceProvider"
