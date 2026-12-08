@@ -27,6 +27,7 @@ return [
     'amount' => 'Amount to be credited',
     'gateway' => 'Payment method',
     'currentbalance' => 'Current Balance',
+    'next_balance' => 'Next balance',
     'error' => 'Unable to credit your account. No payment method is available. Please contact support.',
   ],
   'transfer_table' => [
