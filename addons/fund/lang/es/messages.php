@@ -27,6 +27,7 @@ return [
     'amount' => 'Importe a acreditar',
     'gateway' => 'Forma de pago',
     'currentbalance' => 'Saldo actual',
+    'next_balance' => 'Próximo saldo',
     'error' => 'No se puede acreditar su cuenta. No hay ningún método de pago disponible. Póngase en contacto con el servicio de asistencia.',
   ],
   'transfer_table' => [
