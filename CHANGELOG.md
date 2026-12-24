@@ -4,6 +4,14 @@ Toutes les modifications notables de l'extension Fonds sont consignées ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet adhère au [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.3] - 2026-12-24
+
+### Modifié
+
+- Un transfert et les deux mouvements de solde qu'il entraîne s'enregistrent ensemble, une seule fois. Interrompu, il reste en attente et repart au passage suivant.
+- Le solde de l'émetteur est relu au moment du transfert. S'il ne suffit plus, ou si l'un des deux comptes a été supprimé, le transfert est marqué « échoué » et les suivants partent normalement.
+- L'historique du solde de l'émetteur et du destinataire porte le numéro du transfert.
+
 ## [1.0.2] - 2026-12-24
 
 ### Modifié

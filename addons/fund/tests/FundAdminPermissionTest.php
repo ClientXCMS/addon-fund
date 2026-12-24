@@ -7,20 +7,13 @@
  * Year: 2026
  */
 
-use App\Addons\Fund\FundServiceProvider;
-use App\Extensions\ExtensionManager;
 use App\Models\Admin\Setting;
-use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\RefreshDatabaseState;
-use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
 
-class FundAdminPermissionTest extends TestCase
+require_once __DIR__.'/FundTestCase.php';
+
+class FundAdminPermissionTest extends FundTestCase
 {
-    use RefreshDatabase;
-
     private const SETTINGS = [
         'fund_credit_min_amount' => 12,
         'fund_credit_max_amount' => 340,
@@ -29,48 +22,6 @@ class FundAdminPermissionTest extends TestCase
         'fund_transfer_minutes_delay' => 9,
         'fund_transfer_min_invoice' => 3,
     ];
-
-    // Loaded before the database is refreshed, so that the table of the addon is migrated with the others.
-    public function createApplication(): Application
-    {
-        $app = parent::createApplication();
-        ExtensionManager::writeExtensionJson([
-            'addons' => [[
-                'uuid' => 'fund',
-                'version' => '1.0',
-                'type' => 'addon',
-                'installed' => true,
-                'enabled' => true,
-                'api' => ['providers' => [['provider' => FundServiceProvider::class]]],
-            ]],
-        ]);
-        // The core creates the settings cards outside of tests only.
-        $app['settings']->addCard('store', 'admin.settings.store.title', 'admin.settings.store.description', 2);
-        $app['settings']->addCard('billing', 'billing.admin.title', 'billing.admin.subheading', 4);
-        $app['extension']->autoload($app);
-        $app['router']->getRoutes()->refreshNameLookups();
-        $app->afterResolving('migrator', fn ($migrator) => $migrator->path(addon_path('fund', 'database/migrations')));
-
-        return $app;
-    }
-
-    // An earlier class of the same run may have refreshed the database without the table of the addon: migrate again.
-    protected function beforeRefreshingDatabase(): void
-    {
-        RefreshDatabaseState::$migrated = RefreshDatabaseState::$migrated && Schema::hasTable('funds_transfers');
-    }
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->assertArrayHasKey(FundServiceProvider::class, app()->getLoadedProviders());
-    }
-
-    protected function tearDown(): void
-    {
-        ExtensionManager::writeExtensionJson([]);
-        parent::tearDown();
-    }
 
     public function test_the_settings_are_saved_with_the_permission_of_the_extension_only(): void
     {

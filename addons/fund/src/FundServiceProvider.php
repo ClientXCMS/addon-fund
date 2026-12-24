@@ -39,6 +39,7 @@ class FundServiceProvider extends BaseAddonServiceProvider
         if ($this->app->runningInConsole()) {
             $schedule->command('fund:transfer')->everyMinute()
                 ->name('fund:transfer')
+                ->withoutOverlapping(10)
                 ->sendOutputTo(storage_path('logs/fund_transfer.log'))
                 ->evenInMaintenanceMode();
         }

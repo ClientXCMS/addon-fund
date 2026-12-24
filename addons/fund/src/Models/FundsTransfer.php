@@ -10,10 +10,9 @@
 namespace App\Addons\Fund\Models;
 
 use App\Models\Account\Customer;
+use Illuminate\Support\Facades\DB;
 
 /**
- * 
- *
  * @property int $id
  * @property int $customer_id
  * @property int $recipient_id
@@ -26,6 +25,7 @@ use App\Models\Account\Customer;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read Customer $customer
  * @property-read Customer $recipient
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer query()
@@ -39,6 +39,7 @@ use App\Models\Account\Customer;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer whereTransferableAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer whereTransferredAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class FundsTransfer extends \Illuminate\Database\Eloquent\Model
@@ -63,21 +64,29 @@ class FundsTransfer extends \Illuminate\Database\Eloquent\Model
         return $this->belongsTo(Customer::class, 'recipient_id');
     }
 
-    public function makeTransfer()
+    public function makeTransfer(): bool
     {
-        if ($this->amount > $this->customer->balance) {
-            $this->status = 'failed';
-            $this->save();
+        return DB::transaction(function () {
+            $transfer = static::lockForUpdate()->find($this->id);
+            if ($transfer?->status !== 'pending') {
+                return false;
+            }
+            // Sorted, so that two opposite transfers never wait for each other.
+            $accounts = Customer::whereKey([$transfer->customer_id, $transfer->recipient_id])->orderBy('id')->lockForUpdate()->get();
+            $sender = $accounts->find($transfer->customer_id);
+            $recipient = $accounts->find($transfer->recipient_id);
+            $possible = $sender && $recipient && $transfer->amount > 0 && $transfer->amount <= $sender->balance;
+            $transfer->update([
+                'status' => $possible ? 'completed' : 'failed',
+                'transferred_at' => $possible ? now() : null,
+            ]);
+            if ($possible) {
+                $sender->addFund(-$transfer->amount, 'Transfer #'.$transfer->id);
+                $recipient->addFund($transfer->amount, 'Transfer #'.$transfer->id);
+            }
 
-            return false;
-        }
-        $this->status = 'completed';
-        $this->transferred_at = now();
-        $this->save();
-        $this->customer->addFund(-$this->amount, 'Transfer to ' . $this->recipient->name);
-        $this->recipient->addFund($this->amount, 'Transfer from ' . $this->customer->name);
-
-        return true;
+            return $possible;
+        }, 3);
     }
 
     public function cancel()

@@ -2,7 +2,7 @@
     "name": "Fund",
     "description": "Fund addon",
     "uuid": "fund",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "author": {
         "name": "CLIENTXCMS",
         "email": "contact@clientxcms.com"
