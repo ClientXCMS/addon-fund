@@ -20,7 +20,7 @@ class FundController extends \App\Http\Controllers\Controller
     public function addFund(Request $request)
     {
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:'.setting('fund_credit_min_amount', 5).'|max:'.setting('fund_credit_max_amount', 1000),
+            'amount' => 'required|numeric|gt:0|min:'.(float) setting('fund_credit_min_amount', 5).'|max:'.setting('fund_credit_max_amount', 1000),
             'gateway' => 'required|exists:gateways,uuid',
         ]);
         /** @var Gateway $gateway */
@@ -47,7 +47,7 @@ class FundController extends \App\Http\Controllers\Controller
     {
         $validated = $request->validate([
             'recipient' => 'required|email',
-            'amount' => 'required|numeric|min:'.setting('fund_transfer_min_amount', 1).'|max:'.setting('fund_transfer_max_amount', 1000),
+            'amount' => 'required|numeric|gt:0|min:'.(float) setting('fund_transfer_min_amount', 1).'|max:'.setting('fund_transfer_max_amount', 1000),
         ]);
         $recipient = $validated['recipient'];
         if (Customer::where('email', $recipient)->doesntExist()) {

@@ -12,6 +12,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Le solde de l'émetteur est relu au moment du transfert. S'il ne suffit plus, ou si l'un des deux comptes a été supprimé, le transfert est marqué « échoué » et les suivants partent normalement.
 - L'historique du solde de l'émetteur et du destinataire porte le numéro du transfert.
 - Un client annule son transfert tant qu'il est en attente : le transfert passe à « annulé » et ne part pas. Un transfert terminé, échoué ou déjà annulé garde son état, et un message l'indique.
+- Les réglages demandent des montants minimaux et un délai d'au moins 1, un dépôt minimal positif ou nul, et des montants maximaux au moins égaux à leur minimum. Un crédit et un transfert portent toujours sur un montant positif.
 
 ## [1.0.2] - 2026-12-24
 
