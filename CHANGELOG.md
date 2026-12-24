@@ -13,6 +13,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - L'historique du solde de l'émetteur et du destinataire porte le numéro du transfert.
 - Un client annule son transfert tant qu'il est en attente : le transfert passe à « annulé » et ne part pas. Un transfert terminé, échoué ou déjà annulé garde son état, et un message l'indique.
 - Les réglages demandent des montants minimaux et un délai d'au moins 1, un dépôt minimal positif ou nul, et des montants maximaux au moins égaux à leur minimum. Un crédit et un transfert portent toujours sur un montant positif.
+- Créditer son compte, transférer des fonds et annuler un transfert demandent un client connecté.
+- Une demande de transfert reçoit la même réponse quelle que soit l'adresse saisie, et figure dans l'historique du client avec cette adresse. À l'échéance, elle passe à « échoué » sans mouvement de solde si aucun compte ne correspond.
+- Quand les transferts entre comptes sont coupés dans les réglages, une nouvelle demande est refusée. Les transferts déjà en attente vont à leur terme.
+
+### Après la mise à jour
+
+- La colonne `recipient_email` s'ajoute à la table `funds_transfers`. ClientXCMS 2.18 joue cette migration à la mise à jour de l'extension ; sur une version antérieure, lancez `php artisan migrate`. Tant que la colonne manque, une demande vers une adresse sans compte reçoit la même réponse, mais ne figure pas dans l'historique.
 
 ## [1.0.2] - 2026-12-24
 

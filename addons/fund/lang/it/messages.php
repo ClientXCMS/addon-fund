@@ -18,7 +18,6 @@ return [
         'max_amount' => 'L\'importo massimo del trasferimento è :amount',
         'min_amount' => 'L\'importo minimo del trasferimento è :amount',
         'already_pending' => 'Un trasferimento è già in corso. Si prega di attendere prima di farne un altro',
-        'recipient_not_found' => 'Il destinatario non è stato trovato',
         'min_invoice' => 'Devi aggiungere almeno :amount al tuo account per effettuare un trasferimento',
         'title' => 'Trasferire fondi',
         'description' => 'Trasferisci fondi tra due conti',
@@ -26,7 +25,7 @@ return [
         'btn' => 'Trasferimento',
         'cancel' => 'Il trasferimento è stato annullato',
         'not_cancellable' => 'Questo trasferimento non è più in attesa e non può più essere annullato',
-        'success' => 'Trasferimento completato con successo. Puoi annullare questo trasferimento entro :minutes minuti.',
+        'success' => 'Trasferimento registrato. Parte tra :minutes minuti se un account corrisponde a questo indirizzo. Fino ad allora puoi annullarlo.',
     ],
     'card' => [
         'title' => 'Accredita il mio conto',

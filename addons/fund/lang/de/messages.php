@@ -18,7 +18,6 @@ return [
         'max_amount' => 'Der maximale Überweisungsbetrag beträgt :amount',
         'min_amount' => 'Der Mindestüberweisungsbetrag beträgt :amount',
         'already_pending' => 'Eine Übertragung steht bereits aus. Bitte warten Sie, bevor Sie einen weiteren Vorgang ausführen',
-        'recipient_not_found' => 'Der Empfänger wurde nicht gefunden',
         'min_invoice' => 'Sie müssen Ihrem Konto mindestens :amount hinzufügen, um eine Überweisung durchzuführen',
         'title' => 'Geld überweisen',
         'description' => 'Überweisen Sie Geld zwischen zwei Konten',
@@ -26,7 +25,7 @@ return [
         'btn' => 'Übertragung',
         'cancel' => 'Die Übertragung wurde abgebrochen',
         'not_cancellable' => 'Diese Überweisung steht nicht mehr aus und kann nicht mehr abgebrochen werden',
-        'success' => 'Übertragung erfolgreich abgeschlossen. Sie können diese Übertragung innerhalb von :minutes Minuten abbrechen.',
+        'success' => 'Überweisung erfasst. Sie wird in :minutes Minuten ausgeführt, wenn ein Konto zu dieser Adresse gehört. Bis dahin können Sie sie abbrechen.',
     ],
     'card' => [
         'title' => 'Gutschrift auf meinem Konto',

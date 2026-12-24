@@ -18,7 +18,6 @@ return [
         'max_amount' => 'Le montant maximum de transfert est de :amount',
         'min_amount' => 'Le montant minimum de transfert est de :amount',
         'already_pending' => 'Un transfert est déjà en attente. Veuillez patienter avant d\'en effectuer un autre',
-        'recipient_not_found' => 'Le destinataire n\'a pas été trouvé',
         'min_invoice' => 'Vous devez ajouter au moins :amount à votre compte pour effectuer un transfert',
         'title' => 'Transférer des fonds',
         'description' => 'Transférer des fonds entre deux comptes',
@@ -26,7 +25,7 @@ return [
         'btn' => 'Transférer',
         'cancel' => 'Le transfert a été annulé',
         'not_cancellable' => 'Ce transfert n\'est plus en attente, il ne peut plus être annulé',
-        'success' => 'Transfert effectué avec succès. Vous pouvez annuler ce transfert dans les :minutes minutes.',
+        'success' => 'Transfert enregistré. Il part dans :minutes minutes si un compte correspond à cette adresse. D\'ici là, vous pouvez l\'annuler.',
     ],
     'card' => [
         'title' => 'Créditer mon compte',

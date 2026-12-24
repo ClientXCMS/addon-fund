@@ -13,6 +13,7 @@ use App\Addons\Fund\Models\FundsTransfer;
 use App\Events\Core\Invoice\InvoiceCreated;
 use App\Models\Account\Customer;
 use App\Models\Billing\Invoice;
+use Illuminate\Support\Facades\Schema;
 
 class AddFundDTO
 {
@@ -34,17 +35,17 @@ class AddFundDTO
         }, 0);
     }
 
-    public static function createTransfer(string $recipient, float $amount)
+    public static function createTransfer(string $recipient, float $amount): void
     {
-        $recipientId = Customer::where('email', $recipient)->first();
-        $minInvoiceValue = self::getMinInvoiceValue();
-        if (! $recipientId) {
-            throw new \Exception(__('fund::messages.transfer.recipient_not_found'));
-        }
-        if (FundsTransfer::where('customer_id', auth()->id())->where('recipient_id', $recipientId->id)->where('status', 'pending')->exists()) {
+        $customer = auth('web')->user();
+        $recipientId = Customer::where('email', $recipient)->value('id');
+        // The column may be missing until the migrations are run.
+        $keepsEmail = Schema::hasColumn('funds_transfers', 'recipient_email');
+        $pending = FundsTransfer::where('customer_id', $customer->id)->where('status', 'pending');
+        if ($pending->where($keepsEmail ? ['recipient_email' => $recipient] : ['recipient_id' => $recipientId])->exists()) {
             throw new \Exception(__('fund::messages.transfer.already_pending'));
         }
-        if ($amount > auth('web')->user()->balance) {
+        if ($amount > $customer->balance) {
             throw new \Exception(__('fund::messages.transfer.not_enough_funds'));
         }
         if ($amount > setting('fund_transfer_max_amount', 1000)) {
@@ -53,18 +54,21 @@ class AddFundDTO
         if ($amount < setting('fund_transfer_min_amount', 1)) {
             throw new \Exception(__('fund::messages.transfer.min_amount', ['amount' => setting('fund_transfer_min_amount', 1)]));
         }
-        if ($minInvoiceValue < setting('fund_transfer_min_invoice', 5)) {
+        if (self::getMinInvoiceValue() < setting('fund_transfer_min_invoice', 5)) {
             throw new \Exception(__('fund::messages.transfer.min_invoice', ['amount' => formatted_price(setting('fund_transfer_min_invoice', 5))]));
         }
+        if (! $keepsEmail && ! $recipientId) {
+            return;
+        }
 
-        return FundsTransfer::create([
-            'customer_id' => auth()->id(),
-            'recipient_id' => $recipientId->id,
+        FundsTransfer::create([
+            'customer_id' => $customer->id,
+            'recipient_id' => $recipientId,
             'amount' => $amount,
             'currency' => currency(),
             'status' => 'pending',
             'transferable_at' => now()->addMinutes(setting('fund_transfer_minutes_delay', 5)),
-        ]);
+        ] + ($keepsEmail ? ['recipient_email' => $recipient] : []));
     }
 
     public function invoice()

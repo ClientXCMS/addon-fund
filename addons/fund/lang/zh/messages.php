@@ -18,7 +18,6 @@ return [
         'max_amount' => '最大转账金额为:amount',
         'min_amount' => '最低转账金额为:amount',
         'already_pending' => '转移已经等待处理。 请稍等后再进行另一项操作',
-        'recipient_not_found' => '找不到收件人',
         'min_invoice' => '您必须至少添加 :amount 到您的帐户才能转账',
         'title' => '转移资金',
         'description' => '在两个账户之间转移资金',
@@ -26,7 +25,7 @@ return [
         'btn' => '转移',
         'cancel' => '转账已取消',
         'not_cancellable' => '此转账已不在等待处理状态，无法取消',
-        'success' => '转移成功完成。 您可以在 :minutes 分钟内取消此转账。',
+        'success' => '转账已登记。如果该地址对应一个帐户，转账将在 :minutes 分钟后执行。在此之前，您可以取消转账。',
     ],
     'card' => [
         'title' => '存入我的账户',

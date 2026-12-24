@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * @property int $id
  * @property int $customer_id
- * @property int $recipient_id
+ * @property int|null $recipient_id
+ * @property string|null $recipient_email
  * @property string $amount
  * @property string $currency
  * @property string $status
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read Customer $customer
- * @property-read Customer $recipient
+ * @property-read Customer|null $recipient
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FundsTransfer newQuery()
@@ -46,7 +47,7 @@ class FundsTransfer extends \Illuminate\Database\Eloquent\Model
 {
     protected $table = 'funds_transfers';
 
-    protected $fillable = ['customer_id', 'recipient_id', 'amount', 'currency', 'status', 'transferred_at', 'transferable_at'];
+    protected $fillable = ['customer_id', 'recipient_id', 'recipient_email', 'amount', 'currency', 'status', 'transferred_at', 'transferable_at'];
 
     protected $casts = [
         'transferred_at' => 'datetime',

@@ -177,7 +177,7 @@
                                 <td class="h-px w-px whitespace-nowrap">
                     <span class="block px-6 py-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
-                          {{ $item->recipient->email }}
+                          {{ $item->recipient_email ?? $item->recipient?->email }}
                       </span>
                     </span>
                                 </td>

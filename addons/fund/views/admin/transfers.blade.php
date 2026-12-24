@@ -137,7 +137,7 @@
                           {{ $item->recipient->excerptFullName() }}
                                                     </a>
                             @else
-                                <span class="text-gray-500">{{ __('global.deleted') }}</span>
+                                <span class="text-gray-500">{{ $item->recipient_email ?? __('global.deleted') }}</span>
                             @endif
                       </span>
                     </span>

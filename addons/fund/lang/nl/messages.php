@@ -18,7 +18,6 @@ return [
         'max_amount' => 'Het maximale overdrachtsbedrag is :amount',
         'min_amount' => 'Het minimale overdrachtsbedrag is :amount',
         'already_pending' => 'Er is al een overdracht in behandeling. Wacht alstublieft voordat u er nog een doet',
-        'recipient_not_found' => 'De ontvanger is niet gevonden',
         'min_invoice' => 'U moet minimaal :amount aan uw account toevoegen om een overboeking uit te voeren',
         'title' => 'Geld overmaken',
         'description' => 'Geld overboeken tussen twee rekeningen',
@@ -26,7 +25,7 @@ return [
         'btn' => 'Overdracht',
         'cancel' => 'De overdracht is geannuleerd',
         'not_cancellable' => 'Deze overdracht is niet meer in behandeling en kan niet meer worden geannuleerd',
-        'success' => 'Overdracht succesvol afgerond. U kunt deze overdracht binnen :minutes minuten annuleren.',
+        'success' => 'Overdracht geregistreerd. Deze vertrekt over :minutes minuten als er een account bij dit adres hoort. Tot die tijd kunt u de overdracht annuleren.',
     ],
     'card' => [
         'title' => 'Crediteer mijn account',
