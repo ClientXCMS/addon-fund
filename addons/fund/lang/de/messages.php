@@ -25,6 +25,7 @@ return [
         'recipient' => 'E-Mail des Empfängerkontos',
         'btn' => 'Übertragung',
         'cancel' => 'Die Übertragung wurde abgebrochen',
+        'not_cancellable' => 'Diese Überweisung steht nicht mehr aus und kann nicht mehr abgebrochen werden',
         'success' => 'Übertragung erfolgreich abgeschlossen. Sie können diese Übertragung innerhalb von :minutes Minuten abbrechen.',
     ],
     'card' => [

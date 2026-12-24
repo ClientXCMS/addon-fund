@@ -17,6 +17,7 @@ return [
     'recipient' => 'Recipient Account Email',
     'btn' => 'Transfer',
     'cancel' => 'The transfer has been cancelled',
+    'not_cancellable' => 'This transfer is no longer pending and can no longer be cancelled',
     'success' => 'Transfer completed successfully. You can cancel this transfer within :minutes minutes.',
     'already_pending' => 'A transfer is already pending. Please wait before making another one',
     'recipient_not_found' => 'The recipient was not found',

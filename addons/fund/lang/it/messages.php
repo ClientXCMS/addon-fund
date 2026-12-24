@@ -25,6 +25,7 @@ return [
         'recipient' => 'E-mail dell\'account del destinatario',
         'btn' => 'Trasferimento',
         'cancel' => 'Il trasferimento è stato annullato',
+        'not_cancellable' => 'Questo trasferimento non è più in attesa e non può più essere annullato',
         'success' => 'Trasferimento completato con successo. Puoi annullare questo trasferimento entro :minutes minuti.',
     ],
     'card' => [

@@ -89,9 +89,8 @@ class FundsTransfer extends \Illuminate\Database\Eloquent\Model
         }, 3);
     }
 
-    public function cancel()
+    public function cancel(): bool
     {
-        $this->status = 'canceled';
-        $this->save();
+        return static::whereKey($this->id)->where('status', 'pending')->update(['status' => 'cancelled']) === 1;
     }
 }

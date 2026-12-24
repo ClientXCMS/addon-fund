@@ -25,6 +25,7 @@ return [
         'recipient' => '收件人帐户电子邮件',
         'btn' => '转移',
         'cancel' => '转账已取消',
+        'not_cancellable' => '此转账已不在等待处理状态，无法取消',
         'success' => '转移成功完成。 您可以在 :minutes 分钟内取消此转账。',
     ],
     'card' => [

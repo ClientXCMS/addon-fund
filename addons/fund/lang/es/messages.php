@@ -17,6 +17,7 @@ return [
     'recipient' => 'Correo electrónico de la cuenta del destinatario',
     'btn' => 'Transferencia',
     'cancel' => 'La transferencia ha sido cancelada',
+    'not_cancellable' => 'Esta transferencia ya no está pendiente y no se puede cancelar',
     'success' => 'La transferencia se ha completado con éxito. Puede cancelar esta transferencia en :minutes minutos.',
     'already_pending' => 'Ya está pendiente una transferencia. Por favor, espere antes de hacer otro',
     'recipient_not_found' => 'No se encontró al destinatario',

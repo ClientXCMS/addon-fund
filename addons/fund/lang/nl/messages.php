@@ -25,6 +25,7 @@ return [
         'recipient' => 'E-mailadres van het account van de ontvanger',
         'btn' => 'Overdracht',
         'cancel' => 'De overdracht is geannuleerd',
+        'not_cancellable' => 'Deze overdracht is niet meer in behandeling en kan niet meer worden geannuleerd',
         'success' => 'Overdracht succesvol afgerond. U kunt deze overdracht binnen :minutes minuten annuleren.',
     ],
     'card' => [

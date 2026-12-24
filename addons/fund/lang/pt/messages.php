@@ -25,6 +25,7 @@ return [
         'recipient' => 'Email da conta do destinatário',
         'btn' => 'Transferência',
         'cancel' => 'A transferência foi cancelada',
+        'not_cancellable' => 'Esta transferência já não está pendente e não pode ser cancelada',
         'success' => 'Transferência concluída com sucesso. Você pode cancelar esta transferência em :minutes minutos.',
     ],
     'card' => [
