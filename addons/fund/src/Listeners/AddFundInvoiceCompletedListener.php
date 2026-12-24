@@ -18,10 +18,8 @@ class AddFundInvoiceCompletedListener
     {
         $invoice = $event->invoice;
         foreach ($invoice->items as $item) {
-            if ($item->type == AddFundDTO::ADD_FUND_TYPE) {
-                $item->relatedType()->addFund($item);
-                $item->delivered_at = date('Y-m-d H:i:s');
-                $item->save();
+            if ($item->type == AddFundDTO::ADD_FUND_TYPE && $item->delivered_at === null) {
+                $item->tryDeliver();
             }
         }
     }

@@ -13,7 +13,6 @@ use App\Addons\Fund\Models\FundsTransfer;
 use App\Events\Core\Invoice\InvoiceCreated;
 use App\Models\Account\Customer;
 use App\Models\Billing\Invoice;
-use App\Models\Billing\InvoiceItem;
 
 class AddFundDTO
 {
@@ -86,11 +85,6 @@ class AddFundDTO
     public function getCustomerId(): int
     {
         return $this->invoice()->customer_id;
-    }
-
-    public function addFund(InvoiceItem $invoiceItem)
-    {
-        $this->invoice()->customer->addFund($invoiceItem->unit_price_ht);
     }
 
     public static function createInvoice(array $validated)
