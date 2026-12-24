@@ -1,0 +1,18 @@
+# Journal des modifications
+
+Toutes les modifications notables de l'extension Fonds sont consignées ici.
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet adhère au [versionnage sémantique](https://semver.org/lang/fr/).
+
+## [1.0.1] - 2026-12-24
+
+### Modifié
+
+- Le paiement d'une facture de crédit remet sa ligne à la livraison de ClientXCMS, celle qu'utilise déjà la tâche planifiée `invoices:delivery`. Le solde est crédité dès le paiement.
+- Une ligne de crédit déjà livrée n'est pas livrée de nouveau quand sa facture repasse à l'état « payée ».
+- Chaque crédit issu d'une facture figure dans l'historique du solde du client, avec l'identifiant de la facture.
+
+### Après la mise à jour
+
+- Aucune migration, aucun réglage.
+- ClientXCMS 2.18 ou supérieur est recommandé.
