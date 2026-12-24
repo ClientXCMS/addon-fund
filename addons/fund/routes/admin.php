@@ -9,3 +9,4 @@
 use App\Addons\Fund\Http\Controllers\FundAdminController;
 
 Route::put('settings', [FundAdminController::class, 'saveSettings'])->name('settings');
+Route::delete('transfers/{transfer}/cancel', [FundAdminController::class, 'cancelTransfer'])->name('cancel_transfer');

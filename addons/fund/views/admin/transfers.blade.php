@@ -170,7 +170,7 @@
                                     </td>
                                     <td class="h-px w-px whitespace-nowrap">
                                         @if ($item->status == 'pending')
-                                            <form method="POST" action="{{ route('fund.cancel_transfer', ['transfer' => $item]) }}" class="inline confirmation-popup">
+                                            <form method="POST" action="{{ route('admin.fund.cancel_transfer', ['transfer' => $item]) }}" class="inline confirmation-popup">
                                                 @method('DELETE')
                                                 @csrf
                                                 <button>

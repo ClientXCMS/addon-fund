@@ -60,7 +60,8 @@ class FundController extends \App\Http\Controllers\Controller
 
     public function cancel(\App\Addons\Fund\Models\FundsTransfer $transfer)
     {
-        abort_if($transfer->customer_id != auth('web')->id(), 404);
+        $customerId = auth('web')->id();
+        abort_if($customerId === null || (int) $transfer->customer_id !== (int) $customerId, 404);
         if (! $transfer->cancel()) {
             return back()->with('error', __('fund::messages.transfer.not_cancellable'));
         }

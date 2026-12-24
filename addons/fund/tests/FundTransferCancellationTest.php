@@ -7,10 +7,14 @@
  * Year: 2026
  */
 
+use App\Addons\Fund\Http\Controllers\FundAdminController;
+use App\Addons\Fund\Http\Controllers\FundController;
 use App\Addons\Fund\Models\FundsTransfer;
 use App\Models\Account\Customer;
+use App\Models\ActionLog;
 use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 require_once __DIR__.'/FundTestCase.php';
 
@@ -72,6 +76,68 @@ class FundTransferCancellationTest extends FundTestCase
         $transfer = $this->pendingTransfer($this->sender, $this->recipient);
 
         $this->actingAs($this->recipient, 'web')->delete(route('fund.cancel_transfer', $transfer))->assertNotFound();
+
+        $this->assertSame('pending', $transfer->fresh()->status);
+    }
+
+    public function test_only_a_customer_session_reaches_the_cancellation(): void
+    {
+        $transfer = $this->pendingTransfer($this->sender, $this->recipient);
+        $url = route('fund.cancel_transfer', $transfer);
+
+        $this->assertContains('auth:web', app('router')->getRoutes()->getByName('fund.cancel_transfer')->gatherMiddleware());
+        $this->delete($url)->assertRedirect(route('login'));
+        $this->be($this->createAdminWithPermissions(['admin.manage_extensions']), 'admin')->delete($url)->assertRedirect(route('login'));
+
+        $this->assertSame('pending', $transfer->fresh()->status);
+    }
+
+    public function test_the_cancellation_itself_asks_for_the_customer_of_the_transfer(): void
+    {
+        foreach ([$this->pendingTransfer($this->sender, $this->recipient), new FundsTransfer] as $transfer) {
+            try {
+                app(FundController::class)->cancel($transfer);
+                $this->fail('a transfer is only found by its customer');
+            } catch (HttpException $e) {
+                $this->assertSame(404, $e->getStatusCode());
+            }
+        }
+
+        $this->assertSame('pending', FundsTransfer::sole()->status);
+    }
+
+    public function test_the_staff_cancels_a_pending_transfer_with_the_permission_of_the_extension_only(): void
+    {
+        $transfer = $this->pendingTransfer($this->sender, $this->recipient);
+        $url = '/admin/fund/transfers/'.$transfer->id.'/cancel';
+
+        $this->performAdminAction('DELETE', $url, [], ['admin.manage_invoices'])->assertForbidden();
+        $this->assertSame('pending', $transfer->fresh()->status);
+
+        $this->performAdminAction('GET', '/admin/settings/billing/fund_transfers', [], ['admin.manage_extensions'])
+            ->assertSee('action="'.route('admin.fund.cancel_transfer', $transfer).'"', false);
+        $this->performAdminAction('DELETE', $url, [], ['admin.manage_extensions'])
+            ->assertRedirect()->assertSessionHas('success', __('fund::messages.transfer.cancel'));
+        $this->assertSame('cancelled', $transfer->fresh()->status);
+
+        $this->performAdminAction('DELETE', $url, [], ['admin.manage_extensions'])
+            ->assertRedirect()->assertSessionHas('error', __('fund::messages.transfer.not_cancellable'));
+        $log = ActionLog::where('model', FundsTransfer::class)->sole();
+        $this->assertSame([ActionLog::RESOURCE_UPDATED, $transfer->id], [$log->action, (int) $log->model_id]);
+        $this->assertSame(auth('admin')->id(), (int) $log->staff_id);
+    }
+
+    public function test_the_staff_cancellation_checks_the_permission_without_the_help_of_the_route(): void
+    {
+        $transfer = $this->pendingTransfer($this->sender, $this->recipient);
+        $this->be($this->createAdminWithPermissions(['admin.manage_invoices']), 'admin');
+
+        try {
+            app(FundAdminController::class)->cancelTransfer($transfer);
+            $this->fail('the permission is required');
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
 
         $this->assertSame('pending', $transfer->fresh()->status);
     }

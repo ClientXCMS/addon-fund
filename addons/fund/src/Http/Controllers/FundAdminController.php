@@ -9,6 +9,8 @@
 
 namespace App\Addons\Fund\Http\Controllers;
 
+use App\Addons\Fund\Models\FundsTransfer;
+use App\Models\ActionLog;
 use App\Models\Admin\Permission;
 use App\Models\Admin\Setting;
 use Illuminate\Http\Request;
@@ -40,8 +42,19 @@ class FundAdminController
 
     public function transfers()
     {
-        $items = \App\Addons\Fund\Models\FundsTransfer::paginate(10);
+        $items = FundsTransfer::paginate(10);
 
         return view('fund_admin::transfers', compact('items'));
+    }
+
+    public function cancelTransfer(FundsTransfer $transfer)
+    {
+        staff_aborts_permission(Permission::MANAGE_EXTENSIONS);
+        if (! $transfer->cancel()) {
+            return back()->with('error', __('fund::messages.transfer.not_cancellable'));
+        }
+        ActionLog::log(ActionLog::RESOURCE_UPDATED, FundsTransfer::class, $transfer->id, auth('admin')->id(), null, [], ['status' => 'pending'], ['status' => 'cancelled']);
+
+        return back()->with('success', __('fund::messages.transfer.cancel'));
     }
 }

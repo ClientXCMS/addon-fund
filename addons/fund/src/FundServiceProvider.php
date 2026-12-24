@@ -53,7 +53,7 @@ class FundServiceProvider extends BaseAddonServiceProvider
         \Route::middleware(['web', 'admin'])->prefix(admin_prefix('fund'))->name('admin.fund.')->group(function () {
             require addon_path('fund', 'routes/admin.php');
         });
-        \Route::middleware(['web', 'auth'])->prefix('fund')->name('fund.')->group(function () {
+        \Route::middleware(['web', 'auth:web'])->prefix('fund')->name('fund.')->group(function () {
             require addon_path('fund', 'routes/web.php');
         });
         $settings = $this->app->make('settings');
