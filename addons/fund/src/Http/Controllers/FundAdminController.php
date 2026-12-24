@@ -9,6 +9,7 @@
 
 namespace App\Addons\Fund\Http\Controllers;
 
+use App\Models\Admin\Permission;
 use App\Models\Admin\Setting;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,7 @@ class FundAdminController
 
     public function saveSettings(Request $request)
     {
+        staff_aborts_permission(Permission::MANAGE_EXTENSIONS);
         $validated = $request->validate([
             'fund_credit_min_amount' => 'required|numeric:min:1',
             'fund_credit_max_amount' => 'required|numeric:min:'.(int) $request->fund_credit_min_amount,

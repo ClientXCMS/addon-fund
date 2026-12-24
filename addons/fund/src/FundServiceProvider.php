@@ -29,6 +29,11 @@ class FundServiceProvider extends BaseAddonServiceProvider
         ]);
     }
 
+    protected function adminPermission(): string
+    {
+        return Permission::MANAGE_EXTENSIONS;
+    }
+
     public function schedule(Schedule $schedule): void
     {
         if ($this->app->runningInConsole()) {

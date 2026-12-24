@@ -4,6 +4,12 @@ Toutes les modifications notables de l'extension Fonds sont consignées ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet adhère au [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.2] - 2026-12-24
+
+### Modifié
+
+- L'enregistrement des réglages demande la permission de gérer les extensions, comme la page qui les affiche.
+
 ## [1.0.1] - 2026-12-24
 
 ### Modifié
