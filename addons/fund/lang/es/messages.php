@@ -18,6 +18,7 @@ return [
     'btn' => 'Transferencia',
     'cancel' => 'La transferencia ha sido cancelada',
     'not_cancellable' => 'Esta transferencia ya no está pendiente y no se puede cancelar',
+    'unexpected_error' => 'No se ha podido registrar su solicitud. Vuelva a intentarlo en unos instantes.',
     'success' => 'Transferencia registrada. Se enviará en :minutes minutos si una cuenta corresponde a esta dirección. Hasta entonces, puede cancelarla.',
     'already_pending' => 'Ya está pendiente una transferencia. Por favor, espere antes de hacer otro',
   ],

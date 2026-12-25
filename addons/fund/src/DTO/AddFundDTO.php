@@ -9,10 +9,12 @@
 
 namespace App\Addons\Fund\DTO;
 
+use App\Addons\Fund\Exceptions\TransferRefusedException;
 use App\Addons\Fund\Models\FundsTransfer;
 use App\Events\Core\Invoice\InvoiceCreated;
 use App\Models\Account\Customer;
 use App\Models\Billing\Invoice;
+use App\Models\Billing\InvoiceItem;
 use Illuminate\Support\Facades\Schema;
 
 class AddFundDTO
@@ -26,13 +28,11 @@ class AddFundDTO
         $this->invoiceId = $invoiceId;
     }
 
-    public static function getMinInvoiceValue()
+    public static function getMinInvoiceValue(): float
     {
-        $invoices = auth('web')->user()->invoices;
-
-        return collect($invoices)->reduce(function ($carry, $invoice) {
-            return $carry + $invoice->items()->where('type', self::ADD_FUND_TYPE)->sum('unit_price_ht');
-        }, 0);
+        return (float) InvoiceItem::where('type', self::ADD_FUND_TYPE)
+            ->whereHas('invoice', fn ($query) => $query->where('customer_id', auth('web')->id())->where('status', Invoice::STATUS_PAID))
+            ->sum('unit_price_ht');
     }
 
     public static function createTransfer(string $recipient, float $amount): void
@@ -43,19 +43,19 @@ class AddFundDTO
         $keepsEmail = Schema::hasColumn('funds_transfers', 'recipient_email');
         $pending = FundsTransfer::where('customer_id', $customer->id)->where('status', 'pending');
         if ($pending->where($keepsEmail ? ['recipient_email' => $recipient] : ['recipient_id' => $recipientId])->exists()) {
-            throw new \Exception(__('fund::messages.transfer.already_pending'));
+            throw new TransferRefusedException(__('fund::messages.transfer.already_pending'));
         }
         if ($amount > $customer->balance) {
-            throw new \Exception(__('fund::messages.transfer.not_enough_funds'));
+            throw new TransferRefusedException(__('fund::messages.transfer.not_enough_funds'));
         }
         if ($amount > setting('fund_transfer_max_amount', 1000)) {
-            throw new \Exception(__('fund::messages.transfer.max_amount', ['amount' => setting('fund_transfer_max_amount', 1000)]));
+            throw new TransferRefusedException(__('fund::messages.transfer.max_amount', ['amount' => setting('fund_transfer_max_amount', 1000)]));
         }
         if ($amount < setting('fund_transfer_min_amount', 1)) {
-            throw new \Exception(__('fund::messages.transfer.min_amount', ['amount' => setting('fund_transfer_min_amount', 1)]));
+            throw new TransferRefusedException(__('fund::messages.transfer.min_amount', ['amount' => setting('fund_transfer_min_amount', 1)]));
         }
         if (self::getMinInvoiceValue() < setting('fund_transfer_min_invoice', 5)) {
-            throw new \Exception(__('fund::messages.transfer.min_invoice', ['amount' => formatted_price(setting('fund_transfer_min_invoice', 5))]));
+            throw new TransferRefusedException(__('fund::messages.transfer.min_invoice', ['amount' => formatted_price(setting('fund_transfer_min_invoice', 5))]));
         }
         if (! $keepsEmail && ! $recipientId) {
             return;

@@ -18,6 +18,7 @@ return [
     'btn' => 'Transfer',
     'cancel' => 'The transfer has been cancelled',
     'not_cancellable' => 'This transfer is no longer pending and can no longer be cancelled',
+    'unexpected_error' => 'Your request could not be registered. Please try again in a few moments.',
     'success' => 'Transfer registered. It leaves in :minutes minutes if an account matches this address. Until then, you can cancel it.',
     'already_pending' => 'A transfer is already pending. Please wait before making another one',
   ],

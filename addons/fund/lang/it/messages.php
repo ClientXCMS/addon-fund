@@ -25,6 +25,7 @@ return [
         'btn' => 'Trasferimento',
         'cancel' => 'Il trasferimento è stato annullato',
         'not_cancellable' => 'Questo trasferimento non è più in attesa e non può più essere annullato',
+        'unexpected_error' => 'Non è stato possibile registrare la richiesta. Riprova tra qualche istante.',
         'success' => 'Trasferimento registrato. Parte tra :minutes minuti se un account corrisponde a questo indirizzo. Fino ad allora puoi annullarlo.',
     ],
     'card' => [

@@ -10,6 +10,7 @@
 namespace App\Addons\Fund\Http\Controllers;
 
 use App\Addons\Fund\DTO\AddFundDTO;
+use App\Addons\Fund\Exceptions\TransferRefusedException;
 use App\Exceptions\WrongPaymentException;
 use App\Models\Billing\Gateway;
 use Illuminate\Http\Request;
@@ -51,8 +52,12 @@ class FundController extends \App\Http\Controllers\Controller
         ]);
         try {
             AddFundDTO::createTransfer($validated['recipient'], $validated['amount']);
-        } catch (\Exception $e) {
+        } catch (TransferRefusedException $e) {
             return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', __('fund::messages.transfer.unexpected_error'));
         }
 
         return redirect()->back()->with('success', __('fund::messages.transfer.success', ['minutes' => setting('fund_transfer_minutes_delay', 5)]));

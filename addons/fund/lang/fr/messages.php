@@ -25,6 +25,7 @@ return [
         'btn' => 'Transférer',
         'cancel' => 'Le transfert a été annulé',
         'not_cancellable' => 'Ce transfert n\'est plus en attente, il ne peut plus être annulé',
+        'unexpected_error' => 'Votre demande n\'a pas pu être enregistrée. Veuillez réessayer dans quelques instants.',
         'success' => 'Transfert enregistré. Il part dans :minutes minutes si un compte correspond à cette adresse. D\'ici là, vous pouvez l\'annuler.',
     ],
     'card' => [

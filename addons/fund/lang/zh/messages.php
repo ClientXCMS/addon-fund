@@ -25,6 +25,7 @@ return [
         'btn' => '转移',
         'cancel' => '转账已取消',
         'not_cancellable' => '此转账已不在等待处理状态，无法取消',
+        'unexpected_error' => '无法登记您的请求。请稍后重试。',
         'success' => '转账已登记。如果该地址对应一个帐户，转账将在 :minutes 分钟后执行。在此之前，您可以取消转账。',
     ],
     'card' => [

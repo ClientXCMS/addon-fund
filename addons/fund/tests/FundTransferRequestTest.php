@@ -11,10 +11,14 @@ use App\Addons\Fund\Models\FundsTransfer;
 use App\Models\Account\Customer;
 use App\Models\Admin\Setting;
 use App\Models\Billing\Invoice;
+use App\Models\Billing\InvoiceItem;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__.'/FundTestCase.php';
 
@@ -111,6 +115,74 @@ class FundTransferRequestTest extends FundTestCase
         $this->assertSame(1, FundsTransfer::count());
     }
 
+    public function test_a_refusal_keeps_its_own_text(): void
+    {
+        $this->assertSame(__('fund::messages.transfer.not_enough_funds'), $this->visible($this->requestTransfer($this->sender, 'known@example.com', 101))['error']);
+
+        Setting::updateSettings(['fund_transfer_min_invoice' => 5]);
+
+        $this->assertSame(__('fund::messages.transfer.min_invoice', ['amount' => formatted_price(5)]), $this->visible($this->requestTransfer($this->sender, 'known@example.com'))['error']);
+        $this->assertSame(0, FundsTransfer::count());
+    }
+
+    public function test_an_unexpected_failure_is_reported_and_answered_with_a_general_message(): void
+    {
+        Exceptions::fake();
+        DB::listen(function ($query) {
+            if (str_starts_with($query->sql, 'insert into `funds_transfers`')) {
+                throw new RuntimeException('internal detail');
+            }
+        });
+
+        $answer = $this->visible($this->requestTransfer($this->sender, 'known@example.com'));
+
+        $this->assertSame('/', parse_url($answer['location'], PHP_URL_PATH) ?? '/');
+        $this->assertSame(__('fund::messages.transfer.unexpected_error'), $answer['error']);
+        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'internal detail');
+    }
+
+    public function test_the_general_message_exists_in_every_language(): void
+    {
+        foreach (glob(addon_path('fund', 'lang/*/messages.php')) as $file) {
+            $this->assertNotEmpty((require $file)['transfer']['unexpected_error'] ?? null, $file);
+        }
+    }
+
+    public static function depositInvoices(): array
+    {
+        return [
+            'paid credit' => ['paid', 'add_fund', true],
+            'pending credit' => ['pending', 'add_fund', false],
+            'cancelled credit' => ['cancelled', 'add_fund', false],
+            'refunded credit' => ['refunded', 'add_fund', false],
+            'paid service' => ['paid', 'service', false],
+        ];
+    }
+
+    #[DataProvider('depositInvoices')]
+    public function test_the_required_deposit_counts_the_paid_credits(string $status, string $type, bool $counted): void
+    {
+        Setting::updateSettings(['fund_transfer_min_invoice' => 5]);
+        $this->deposit($this->sender, $status, $type);
+
+        $this->requestTransfer($this->sender, 'known@example.com');
+
+        $this->assertSame($counted ? 1 : 0, FundsTransfer::count());
+    }
+
+    public function test_the_required_deposit_adds_up_the_credits_of_the_customer_alone(): void
+    {
+        Setting::updateSettings(['fund_transfer_min_invoice' => 10]);
+        $this->deposit($this->recipient, 'paid', 'add_fund');
+        $this->deposit($this->sender, 'paid', 'add_fund');
+        $this->requestTransfer($this->sender, 'known@example.com');
+        $this->assertSame(0, FundsTransfer::count());
+
+        $this->deposit($this->sender, 'paid', 'add_fund');
+        $this->requestTransfer($this->sender, 'known@example.com');
+        $this->assertSame(1, FundsTransfer::count());
+    }
+
     // Changing the table ends the transaction of the test: the next class migrates again.
     public function test_the_transfers_work_before_the_migration_and_the_migration_can_be_reverted(): void
     {
@@ -135,6 +207,12 @@ class FundTransferRequestTest extends FundTestCase
 
         $this->assertTrue(Schema::hasColumn('funds_transfers', 'recipient_email'));
         $this->assertStringContainsString('EMAIL', $this->history($this->sender, 'known@example.com'));
+    }
+
+    private function deposit(Customer $customer, string $status, string $type): void
+    {
+        $invoice = Invoice::factory()->create(['customer_id' => $customer->id, 'status' => $status]);
+        InvoiceItem::factory()->create(['invoice_id' => $invoice->id, 'type' => $type, 'related_id' => $invoice->id, 'unit_price_ht' => 5, 'unit_price_ttc' => 5]);
     }
 
     private function requestTransfer(Customer $sender, string $email, float $amount = 20): TestResponse

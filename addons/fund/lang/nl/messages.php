@@ -25,6 +25,7 @@ return [
         'btn' => 'Overdracht',
         'cancel' => 'De overdracht is geannuleerd',
         'not_cancellable' => 'Deze overdracht is niet meer in behandeling en kan niet meer worden geannuleerd',
+        'unexpected_error' => 'Uw aanvraag kon niet worden geregistreerd. Probeer het over enkele ogenblikken opnieuw.',
         'success' => 'Overdracht geregistreerd. Deze vertrekt over :minutes minuten als er een account bij dit adres hoort. Tot die tijd kunt u de overdracht annuleren.',
     ],
     'card' => [

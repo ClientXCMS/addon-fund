@@ -19,6 +19,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - L'équipe annule un transfert en attente depuis la liste des transferts, avec la permission de gérer les extensions. L'annulation figure au journal des actions.
 - La page des réglages s'enregistre, que les transferts entre comptes soient autorisés ou coupés, et la case montre le choix enregistré.
 - Dans la liste des transferts, le nom du destinataire ouvre sa propre fiche.
+- Le dépôt minimum demandé avant un transfert compte les crédits payés. Une facture de crédit en attente, annulée ou remboursée n'y entre pas.
+- Un transfert refusé en donne la raison. Si la demande ne peut pas être enregistrée, le client est invité à réessayer et le détail est consigné dans le journal de l'application.
 
 ### Après la mise à jour
 

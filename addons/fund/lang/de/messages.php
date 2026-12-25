@@ -25,6 +25,7 @@ return [
         'btn' => 'Übertragung',
         'cancel' => 'Die Übertragung wurde abgebrochen',
         'not_cancellable' => 'Diese Überweisung steht nicht mehr aus und kann nicht mehr abgebrochen werden',
+        'unexpected_error' => 'Ihre Anfrage konnte nicht erfasst werden. Bitte versuchen Sie es in Kürze erneut.',
         'success' => 'Überweisung erfasst. Sie wird in :minutes Minuten ausgeführt, wenn ein Konto zu dieser Adresse gehört. Bis dahin können Sie sie abbrechen.',
     ],
     'card' => [

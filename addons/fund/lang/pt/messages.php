@@ -25,6 +25,7 @@ return [
         'btn' => 'Transferência',
         'cancel' => 'A transferência foi cancelada',
         'not_cancellable' => 'Esta transferência já não está pendente e não pode ser cancelada',
+        'unexpected_error' => 'Não foi possível registar o seu pedido. Tente novamente dentro de instantes.',
         'success' => 'Transferência registada. Sai dentro de :minutes minutos se uma conta corresponder a este endereço. Até lá, pode cancelá-la.',
     ],
     'card' => [
