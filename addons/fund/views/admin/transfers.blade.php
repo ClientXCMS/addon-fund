@@ -132,7 +132,7 @@
                     <span class="block px-6 py-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
                           @if ($item->recipient)
-                                                    <a href="{{ route('admin.customers.show', ['customer' => $item->customer]) }}">
+                                                    <a href="{{ route('admin.customers.show', ['customer' => $item->recipient]) }}">
 
                           {{ $item->recipient->excerptFullName() }}
                                                     </a>

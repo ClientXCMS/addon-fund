@@ -142,6 +142,18 @@ class FundTransferCancellationTest extends FundTestCase
         $this->assertSame('pending', $transfer->fresh()->status);
     }
 
+    public function test_the_recipient_of_the_staff_list_leads_to_its_own_page_when_it_has_an_account(): void
+    {
+        $this->pendingTransfer($this->sender, $this->recipient);
+        $this->pendingTransfer($this->sender, $this->recipient, attributes: ['recipient_id' => null, 'recipient_email' => 'nobody@example.com']);
+
+        $html = $this->performAdminAction('GET', '/admin/settings/billing/fund_transfers', [], ['admin.manage_extensions'])->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'href="'.route('admin.customers.show', $this->recipient).'"'));
+        $this->assertSame(2, substr_count($html, 'href="'.route('admin.customers.show', $this->sender).'"'));
+        $this->assertMatchesRegularExpression('#<span class="text-gray-500">nobody@example\.com</span>#', $html);
+    }
+
     public function test_the_messages_of_the_cancellation_exist_in_every_language(): void
     {
         foreach (glob(addon_path('fund', 'lang/*/messages.php')) as $file) {
