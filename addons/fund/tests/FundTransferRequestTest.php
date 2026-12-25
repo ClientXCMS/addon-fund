@@ -125,6 +125,15 @@ class FundTransferRequestTest extends FundTestCase
         $this->assertSame(0, FundsTransfer::count());
     }
 
+    public function test_the_balance_is_read_when_the_transfer_is_requested(): void
+    {
+        $this->actingAs($this->sender, 'web');
+        Customer::whereKey($this->sender->id)->update(['balance' => 5]);
+
+        $this->assertSame(__('fund::messages.transfer.not_enough_funds'), $this->visible($this->requestTransfer($this->sender, 'known@example.com'))['error']);
+        $this->assertSame(0, FundsTransfer::count());
+    }
+
     public function test_an_unexpected_failure_is_reported_and_answered_with_a_general_message(): void
     {
         Exceptions::fake();
@@ -192,6 +201,8 @@ class FundTransferRequestTest extends FundTestCase
 
         $migration->down();
         $migration->down();
+        // Laravel still counts the transaction that the change of table has just ended.
+        DB::getPdo()->beginTransaction();
 
         $this->assertFalse(Schema::hasColumn('funds_transfers', 'recipient_email'));
         $this->assertSame(0, FundsTransfer::count(), 'a transfer without account has no place in the former table');

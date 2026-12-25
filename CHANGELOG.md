@@ -21,6 +21,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Dans la liste des transferts, le nom du destinataire ouvre sa propre fiche.
 - Le dépôt minimum demandé avant un transfert compte les crédits payés. Une facture de crédit en attente, annulée ou remboursée n'y entre pas.
 - Un transfert refusé en donne la raison. Si la demande ne peut pas être enregistrée, le client est invité à réessayer et le détail est consigné dans le journal de l'application.
+- Des demandes de transfert envoyées en même temps par un client sont traitées l'une après l'autre : la première est enregistrée, la suivante vers la même adresse est refusée tant que la première est en attente. Le solde est relu à chaque demande.
 
 ### Après la mise à jour
 

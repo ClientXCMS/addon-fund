@@ -15,6 +15,7 @@ use App\Events\Core\Invoice\InvoiceCreated;
 use App\Models\Account\Customer;
 use App\Models\Billing\Invoice;
 use App\Models\Billing\InvoiceItem;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class AddFundDTO
@@ -37,12 +38,31 @@ class AddFundDTO
 
     public static function createTransfer(string $recipient, float $amount): void
     {
-        $customer = auth('web')->user();
-        $recipientId = Customer::where('email', $recipient)->value('id');
         // The column may be missing until the migrations are run.
         $keepsEmail = Schema::hasColumn('funds_transfers', 'recipient_email');
-        $pending = FundsTransfer::where('customer_id', $customer->id)->where('status', 'pending');
-        if ($pending->where($keepsEmail ? ['recipient_email' => $recipient] : ['recipient_id' => $recipientId])->exists()) {
+        DB::transaction(function () use ($recipient, $amount, $keepsEmail) {
+            // The lock comes before any other read: a waiting request then sees the transfer recorded by the previous one.
+            $customer = Customer::whereKey(auth('web')->id())->lockForUpdate()->firstOrFail();
+            $recipientId = Customer::where('email', $recipient)->value('id');
+            self::refuseTransfer($customer, $amount, $keepsEmail ? ['recipient_email' => $recipient] : ['recipient_id' => $recipientId]);
+            if (! $keepsEmail && ! $recipientId) {
+                return;
+            }
+
+            FundsTransfer::create([
+                'customer_id' => $customer->id,
+                'recipient_id' => $recipientId,
+                'amount' => $amount,
+                'currency' => currency(),
+                'status' => 'pending',
+                'transferable_at' => now()->addMinutes(setting('fund_transfer_minutes_delay', 5)),
+            ] + ($keepsEmail ? ['recipient_email' => $recipient] : []));
+        }, 3);
+    }
+
+    private static function refuseTransfer(Customer $customer, float $amount, array $recipient): void
+    {
+        if (FundsTransfer::where('customer_id', $customer->id)->where('status', 'pending')->where($recipient)->exists()) {
             throw new TransferRefusedException(__('fund::messages.transfer.already_pending'));
         }
         if ($amount > $customer->balance) {
@@ -57,18 +77,6 @@ class AddFundDTO
         if (self::getMinInvoiceValue() < setting('fund_transfer_min_invoice', 5)) {
             throw new TransferRefusedException(__('fund::messages.transfer.min_invoice', ['amount' => formatted_price(setting('fund_transfer_min_invoice', 5))]));
         }
-        if (! $keepsEmail && ! $recipientId) {
-            return;
-        }
-
-        FundsTransfer::create([
-            'customer_id' => $customer->id,
-            'recipient_id' => $recipientId,
-            'amount' => $amount,
-            'currency' => currency(),
-            'status' => 'pending',
-            'transferable_at' => now()->addMinutes(setting('fund_transfer_minutes_delay', 5)),
-        ] + ($keepsEmail ? ['recipient_email' => $recipient] : []));
     }
 
     public function invoice()
