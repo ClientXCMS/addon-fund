@@ -14,6 +14,7 @@ use App\Addons\Fund\Listeners\AddFundInvoiceCompletedListener;
 use App\Events\Core\Invoice\InvoiceCompleted;
 use App\Extensions\BaseAddonServiceProvider;
 use App\Models\Admin\Permission;
+use App\Services\Store\GatewayService;
 use Illuminate\Console\Scheduling\Schedule;
 
 class FundServiceProvider extends BaseAddonServiceProvider
@@ -48,6 +49,10 @@ class FundServiceProvider extends BaseAddonServiceProvider
     public function boot()
     {
         $this->loadViews();
+        // The page of ClientXCMS lists its gateways whatever the currency; before 2.18 its list is kept.
+        if (method_exists(GatewayService::class, 'getAvailableFor')) {
+            \View::composer('fund::card', fn ($view) => $view->with('gatewaysOptions', GatewayService::getAvailableFor(currency())->where('uuid', '!=', 'balance')->pluck('name', 'uuid')));
+        }
         $this->loadTranslations();
         $this->loadMigrations();
         \Route::middleware(['web', 'admin'])->prefix(admin_prefix('fund'))->name('admin.fund.')->group(function () {

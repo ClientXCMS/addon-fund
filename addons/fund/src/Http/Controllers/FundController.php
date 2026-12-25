@@ -13,19 +13,19 @@ use App\Addons\Fund\DTO\AddFundDTO;
 use App\Addons\Fund\Exceptions\TransferRefusedException;
 use App\Exceptions\WrongPaymentException;
 use App\Models\Billing\Gateway;
+use App\Services\Store\GatewayService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class FundController extends \App\Http\Controllers\Controller
 {
     public function addFund(Request $request)
     {
+        $gateway = $this->findGateway($request->input('gateway'));
         $validated = $request->validate([
             'amount' => 'required|numeric|gt:0|min:'.(float) setting('fund_credit_min_amount', 5).'|max:'.setting('fund_credit_max_amount', 1000),
-            'gateway' => 'required|exists:gateways,uuid',
+            'gateway' => ['required', Rule::in([$gateway?->uuid])],
         ]);
-        /** @var Gateway $gateway */
-        $gateway = Gateway::where('uuid', $validated['gateway'])->first();
-
         if ($gateway->minimal_amount > $validated['amount']) {
             return back()->with('error', __('store.checkout.minimal_amount', ['amount' => formatted_price($gateway->minimal_amount)]));
         }
@@ -72,5 +72,17 @@ class FundController extends \App\Http\Controllers\Controller
         }
 
         return redirect()->back()->with('success', __('fund::messages.transfer.cancel'));
+    }
+
+    // ClientXCMS filters the gateways by currency since 2.18.
+    private function findGateway(mixed $uuid): ?Gateway
+    {
+        if (! is_string($uuid) || $uuid === 'balance') {
+            return null;
+        }
+
+        return method_exists(GatewayService::class, 'findAvailableFor')
+            ? GatewayService::findAvailableFor($uuid, currency())
+            : Gateway::getAvailable()->where('uuid', $uuid)->first();
     }
 }

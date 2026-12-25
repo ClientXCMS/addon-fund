@@ -22,6 +22,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Le dépôt minimum demandé avant un transfert compte les crédits payés. Une facture de crédit en attente, annulée ou remboursée n'y entre pas.
 - Un transfert refusé en donne la raison. Si la demande ne peut pas être enregistrée, le client est invité à réessayer et le détail est consigné dans le journal de l'application.
 - Des demandes de transfert envoyées en même temps par un client sont traitées l'une après l'autre : la première est enregistrée, la suivante vers la même adresse est refusée tant que la première est en attente. Le solde est relu à chaque demande.
+- Un crédit se paie avec un moyen de paiement actif, autre que le solde. Avec ClientXCMS 2.18 ou plus récent, le formulaire propose ceux qui acceptent la monnaie du client. Sans aucun moyen de paiement, un message remplace le formulaire.
+- La facture d'un crédit s'enregistre avec sa ligne, ou pas du tout.
+- L'achat de crédit accepte 6 demandes par minute et par client.
 
 ### Après la mise à jour
 

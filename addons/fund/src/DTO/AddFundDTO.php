@@ -103,33 +103,37 @@ class AddFundDTO
     {
         $amount = $validated['amount'];
         $days = setting('remove_pending_invoice', 0) != 0 ? setting('remove_pending_invoice') : 7;
-        $invoice = Invoice::create([
-            'customer_id' => auth()->id(),
-            'due_date' => now()->addDays($days),
-            'total' => $amount,
-            'subtotal' => $amount,
-            'currency' => currency(),
-            'notes' => 'Credit added to account',
-            'paymethod' => $validated['gateway'],
-            'invoice_number' => Invoice::generateInvoiceNumber(),
-        ]);
-        $invoice->items()->create([
-            'invoice_id' => $invoice->id,
-            'description' => 'Credit added to account',
-            'name' => __('fund::messages.invoice.add_credit', ['amount' => $validated['amount']]),
-            'quantity' => 1,
-            'unit_price_ht' => $amount,
-            'unit_price_ttc' => $amount,
-            'unit_setup_ht' => 0,
-            'unit_setup_ttc' => 0,
-            'total' => $amount,
-            'tax' => 0,
-            'subtotal' => $amount,
-            'discount' => [],
-            'type' => AddFundDTO::ADD_FUND_TYPE,
-            'related_id' => $invoice->id,
-            'data' => [],
-        ]);
+        $invoice = DB::transaction(function () use ($validated, $amount, $days) {
+            $invoice = Invoice::create([
+                'customer_id' => auth()->id(),
+                'due_date' => now()->addDays($days),
+                'total' => $amount,
+                'subtotal' => $amount,
+                'currency' => currency(),
+                'notes' => 'Credit added to account',
+                'paymethod' => $validated['gateway'],
+                'invoice_number' => Invoice::generateInvoiceNumber(),
+            ]);
+            $invoice->items()->create([
+                'invoice_id' => $invoice->id,
+                'description' => 'Credit added to account',
+                'name' => __('fund::messages.invoice.add_credit', ['amount' => $validated['amount']]),
+                'quantity' => 1,
+                'unit_price_ht' => $amount,
+                'unit_price_ttc' => $amount,
+                'unit_setup_ht' => 0,
+                'unit_setup_ttc' => 0,
+                'total' => $amount,
+                'tax' => 0,
+                'subtotal' => $amount,
+                'discount' => [],
+                'type' => AddFundDTO::ADD_FUND_TYPE,
+                'related_id' => $invoice->id,
+                'data' => [],
+            ]);
+
+            return $invoice;
+        });
         event(new InvoiceCreated($invoice));
 
         return $invoice;
