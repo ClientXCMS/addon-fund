@@ -10,8 +10,10 @@
 use App\Addons\Fund\Models\FundsTransfer;
 use App\Models\Account\Customer;
 use App\Models\Admin\Setting;
+use App\Models\Billing\Gateway;
 use App\Models\Billing\Invoice;
 use App\Models\Billing\InvoiceItem;
+use Database\Seeders\GatewaySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -192,6 +194,45 @@ class FundTransferRequestTest extends FundTestCase
         $this->assertSame(1, FundsTransfer::count());
     }
 
+    public static function creditsPaidWithTheBalance(): array
+    {
+        return [
+            'paid with the balance' => [['paymethod' => 'balance'], false],
+            'paid in part with the balance' => [['balance' => 1], false],
+            'paid by bank transfer' => [[], true],
+        ];
+    }
+
+    #[DataProvider('creditsPaidWithTheBalance')]
+    public function test_the_required_deposit_leaves_out_what_was_paid_with_the_balance(array $payment, bool $counted): void
+    {
+        Setting::updateSettings(['fund_transfer_min_invoice' => 5]);
+        $this->deposit($this->sender, 'paid', 'add_fund', $payment);
+
+        $this->requestTransfer($this->sender, 'known@example.com');
+
+        $this->assertSame($counted ? 1 : 0, FundsTransfer::count());
+    }
+
+    public function test_a_credit_bought_with_the_balance_of_the_account_opens_no_transfer(): void
+    {
+        $this->seed(GatewaySeeder::class);
+        Gateway::where('uuid', 'bank_transfert')->update(['status' => 'active']);
+        Setting::updateSettings(['fund_transfer_min_invoice' => 5]);
+
+        // The form refuses the balance, the page of the invoice accepts it.
+        $this->actingAs($this->sender, 'web')->post(route('fund.add_fund'), ['amount' => 5, 'gateway' => 'bank_transfert']);
+        $invoice = Invoice::where('customer_id', $this->sender->id)->sole();
+        $this->assertSame('pending', $invoice->status);
+        $payment = $this->get(route('front.invoices.pay', [$invoice, 'balance']));
+        $this->get($payment->headers->get('Location'));
+
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertBalance(100, $this->sender);
+        $this->assertSame(__('fund::messages.transfer.min_invoice', ['amount' => formatted_price(5)]), $this->visible($this->requestTransfer($this->sender->fresh(), 'known@example.com'))['error']);
+        $this->assertSame(0, FundsTransfer::count());
+    }
+
     // Changing the table ends the transaction of the test: the next class migrates again.
     public function test_the_transfers_work_before_the_migration_and_the_migration_can_be_reverted(): void
     {
@@ -220,9 +261,9 @@ class FundTransferRequestTest extends FundTestCase
         $this->assertStringContainsString('EMAIL', $this->history($this->sender, 'known@example.com'));
     }
 
-    private function deposit(Customer $customer, string $status, string $type): void
+    private function deposit(Customer $customer, string $status, string $type, array $payment = []): void
     {
-        $invoice = Invoice::factory()->create(['customer_id' => $customer->id, 'status' => $status]);
+        $invoice = Invoice::factory()->create($payment + ['customer_id' => $customer->id, 'status' => $status, 'paymethod' => 'bank_transfert']);
         InvoiceItem::factory()->create(['invoice_id' => $invoice->id, 'type' => $type, 'related_id' => $invoice->id, 'unit_price_ht' => 5, 'unit_price_ttc' => 5]);
     }
 

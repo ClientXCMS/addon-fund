@@ -11,6 +11,7 @@ namespace App\Addons\Fund\DTO;
 
 use App\Addons\Fund\Exceptions\TransferRefusedException;
 use App\Addons\Fund\Models\FundsTransfer;
+use App\Core\Gateway\BalanceType;
 use App\Events\Core\Invoice\InvoiceCreated;
 use App\Models\Account\Customer;
 use App\Models\Billing\Invoice;
@@ -29,11 +30,15 @@ class AddFundDTO
         $this->invoiceId = $invoiceId;
     }
 
+    /** Credit bought with a payment: what was paid with the balance of the account was already in it. */
     public static function getMinInvoiceValue(): float
     {
-        return (float) InvoiceItem::where('type', self::ADD_FUND_TYPE)
-            ->whereHas('invoice', fn ($query) => $query->where('customer_id', auth('web')->id())->where('status', Invoice::STATUS_PAID))
-            ->sum('unit_price_ht');
+        $items = InvoiceItem::where('type', self::ADD_FUND_TYPE)
+            ->whereHas('invoice', fn ($query) => $query->where('customer_id', auth('web')->id())->where('status', Invoice::STATUS_PAID)->where('paymethod', '!=', BalanceType::UUID))
+            ->with('invoice')
+            ->get();
+
+        return round((float) $items->sum(fn (InvoiceItem $item) => max(0, $item->unit_price_ht - $item->invoice->balance)), 2);
     }
 
     public static function createTransfer(string $recipient, float $amount): void
