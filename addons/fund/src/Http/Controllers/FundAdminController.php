@@ -30,11 +30,11 @@ class FundAdminController
             'fund_credit_max_amount' => 'required|numeric|gte:fund_credit_min_amount',
             'fund_transfer_min_amount' => 'required|numeric|min:1',
             'fund_transfer_max_amount' => 'required|numeric|gte:fund_transfer_min_amount',
-            'fund_authorize_transfer_between_accounts' => 'in:true,false',
+            'fund_authorize_transfer_between_accounts' => 'boolean',
             'fund_transfer_minutes_delay' => 'required|numeric|min:1',
             'fund_transfer_min_invoice' => 'required|numeric|min:0',
         ]);
-        $validated['fund_authorize_transfer_between_accounts'] = $validated['fund_authorize_transfer_between_accounts'] ?? false;
+        $validated['fund_authorize_transfer_between_accounts'] = $request->boolean('fund_authorize_transfer_between_accounts');
         Setting::updateSettings($validated);
 
         return back()->with('success', __('fund::messages.admin.settings.success'));

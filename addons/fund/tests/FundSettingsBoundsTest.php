@@ -83,4 +83,35 @@ class FundSettingsBoundsTest extends FundTestCase
         $this->assertSame(0, FundsTransfer::count());
         $this->assertSame(0, Invoice::count());
     }
+
+    public function test_the_page_is_saved_with_the_transfers_turned_on_then_off_then_on(): void
+    {
+        $name = 'fund_authorize_transfer_between_accounts';
+        $this->assertMatchesRegularExpression('/\schecked\s/', $this->transferCheckbox(), 'transfers are turned on by default');
+
+        foreach ([true, false, true] as $on) {
+            preg_match('/value="([^"]*)"/', $this->transferCheckbox(), $value);
+            // A browser sends the value of a ticked box, and nothing for the others.
+            $this->performAdminAction('PUT', '/admin/fund/settings', self::SETTINGS + ($on ? [$name => $value[1]] : []))
+                ->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('success');
+            setting()->set(Setting::where('name', $name)->pluck('value', 'name')->all());
+
+            $this->assertSame($on, (bool) setting($name, ! $on));
+            $this->assertSame($on, preg_match('/\schecked\s/', $this->transferCheckbox()) === 1);
+        }
+    }
+
+    public function test_the_transfers_are_turned_on_or_off_and_nothing_else(): void
+    {
+        $this->performAdminAction('PUT', '/admin/fund/settings', ['fund_authorize_transfer_between_accounts' => 'maybe'] + self::SETTINGS)
+            ->assertUnprocessable()->assertOnlyJsonValidationErrors('fund_authorize_transfer_between_accounts');
+    }
+
+    private function transferCheckbox(): string
+    {
+        $html = $this->performAdminAction('GET', '/admin/settings/store/fund')->assertOk()->getContent();
+        $this->assertSame(1, preg_match('/<input type="checkbox"[^>]*name="fund_authorize_transfer_between_accounts"[^>]*>/', $html, $input));
+
+        return $input[0];
+    }
 }

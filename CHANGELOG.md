@@ -17,6 +17,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Une demande de transfert reçoit la même réponse quelle que soit l'adresse saisie, et figure dans l'historique du client avec cette adresse. À l'échéance, elle passe à « échoué » sans mouvement de solde si aucun compte ne correspond.
 - Quand les transferts entre comptes sont coupés dans les réglages, une nouvelle demande est refusée. Les transferts déjà en attente vont à leur terme.
 - L'équipe annule un transfert en attente depuis la liste des transferts, avec la permission de gérer les extensions. L'annulation figure au journal des actions.
+- La page des réglages s'enregistre, que les transferts entre comptes soient autorisés ou coupés, et la case montre le choix enregistré.
 
 ### Après la mise à jour
 
