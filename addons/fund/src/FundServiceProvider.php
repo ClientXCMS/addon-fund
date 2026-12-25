@@ -14,6 +14,7 @@ use App\Addons\Fund\Listeners\AddFundInvoiceCompletedListener;
 use App\Events\Core\Invoice\InvoiceCompleted;
 use App\Extensions\BaseAddonServiceProvider;
 use App\Models\Admin\Permission;
+use App\Services\Store\GatewayService;
 use Illuminate\Console\Scheduling\Schedule;
 
 class FundServiceProvider extends BaseAddonServiceProvider
@@ -29,11 +30,17 @@ class FundServiceProvider extends BaseAddonServiceProvider
         ]);
     }
 
+    protected function adminPermission(): string
+    {
+        return Permission::MANAGE_EXTENSIONS;
+    }
+
     public function schedule(Schedule $schedule): void
     {
         if ($this->app->runningInConsole()) {
             $schedule->command('fund:transfer')->everyMinute()
                 ->name('fund:transfer')
+                ->withoutOverlapping(10)
                 ->sendOutputTo(storage_path('logs/fund_transfer.log'))
                 ->evenInMaintenanceMode();
         }
@@ -42,12 +49,16 @@ class FundServiceProvider extends BaseAddonServiceProvider
     public function boot()
     {
         $this->loadViews();
+        // The page of ClientXCMS lists its gateways whatever the currency; before 2.18 its list is kept.
+        if (method_exists(GatewayService::class, 'getAvailableFor')) {
+            \View::composer('fund::card', fn ($view) => $view->with('gatewaysOptions', GatewayService::getAvailableFor(currency())->where('uuid', '!=', 'balance')->pluck('name', 'uuid')));
+        }
         $this->loadTranslations();
         $this->loadMigrations();
         \Route::middleware(['web', 'admin'])->prefix(admin_prefix('fund'))->name('admin.fund.')->group(function () {
             require addon_path('fund', 'routes/admin.php');
         });
-        \Route::middleware(['web'])->prefix('fund')->name('fund.')->group(function () {
+        \Route::middleware(['web', 'auth:web'])->prefix('fund')->name('fund.')->group(function () {
             require addon_path('fund', 'routes/web.php');
         });
         $settings = $this->app->make('settings');

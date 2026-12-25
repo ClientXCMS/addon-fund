@@ -15,7 +15,7 @@
     <script src="{{ Vite::asset('resources/themes/default/js/fund.js') }}"></script>
 
 <div class="card">
-    @if (empty($gatewaysOptions))
+    @if (collect($gatewaysOptions ?? [])->isEmpty())
         <div class="alert text-yellow-800 bg-yellow-100 mt-2" role="alert">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
             {{ __('fund::messages.card.error') }}
@@ -177,7 +177,7 @@
                                 <td class="h-px w-px whitespace-nowrap">
                     <span class="block px-6 py-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
-                          {{ $item->recipient->email }}
+                          {{ $item->recipient_email ?? $item->recipient?->email }}
                       </span>
                     </span>
                                 </td>

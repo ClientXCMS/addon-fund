@@ -132,12 +132,12 @@
                     <span class="block px-6 py-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
                           @if ($item->recipient)
-                                                    <a href="{{ route('admin.customers.show', ['customer' => $item->customer]) }}">
+                                                    <a href="{{ route('admin.customers.show', ['customer' => $item->recipient]) }}">
 
                           {{ $item->recipient->excerptFullName() }}
                                                     </a>
                             @else
-                                <span class="text-gray-500">{{ __('global.deleted') }}</span>
+                                <span class="text-gray-500">{{ $item->recipient_email ?? __('global.deleted') }}</span>
                             @endif
                       </span>
                     </span>
@@ -170,7 +170,7 @@
                                     </td>
                                     <td class="h-px w-px whitespace-nowrap">
                                         @if ($item->status == 'pending')
-                                            <form method="POST" action="{{ route('fund.cancel_transfer', ['transfer' => $item]) }}" class="inline confirmation-popup">
+                                            <form method="POST" action="{{ route('admin.fund.cancel_transfer', ['transfer' => $item]) }}" class="inline confirmation-popup">
                                                 @method('DELETE')
                                                 @csrf
                                                 <button>

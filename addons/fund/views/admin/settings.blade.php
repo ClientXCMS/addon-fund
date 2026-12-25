@@ -31,7 +31,7 @@
                 <h3 class="font-semibold uppercase text-gray-600 dark:text-gray-400 col-span-2">{{ __('fund::messages.transfer_title') }}</h3>
 
                 <div>
-                    @include('admin/shared/checkbox', ['name' => 'fund_authorize_transfer_between_accounts', 'label' => __('fund::messages.admin.settings.fields.authorize_between_accounts'), 'value' => setting('fund_authorize_transfer_between_accounts', true)])
+                    @include('admin/shared/checkbox', ['name' => 'fund_authorize_transfer_between_accounts', 'label' => __('fund::messages.admin.settings.fields.authorize_between_accounts'), 'value' => '1', 'checked' => (bool) setting('fund_authorize_transfer_between_accounts', true)])
                 </div>
 
                 <div>
